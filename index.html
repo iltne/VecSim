@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>شبیه‌ساز اعمال روی بردارهای فیزیکی — Abolfazl Ghanbari</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600&display=swap');
+
+    :root {
+      --bg: #0b1324;
+      --panel: #101a33;
+      --accent: #38bdf8;
+      --orange: #f97316;
+      --blue: #3b82f6;
+      --cyan: #06b6d4;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Vazirmatn', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      width: 1100px;
+      max-width: 100%;
+    }
+
+    .panel {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      font-size: 20px;
+      margin: 0 0 15px;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input,
+    select {
+      flex: 1;
+      width: 48%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #1e293b;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+    }
+
+    button {
+      background: var(--accent);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 13px;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      background: #0ea5e9;
+    }
+
+    button.secondary {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+    }
+
+    .ops {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    pre {
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 13px;
+      overflow: auto;
+      direction: ltr;
+      color: var(--text);
+    }
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-wrap {
+      height: 600px;
+      border-radius: 16px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .legend {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 12px;
+      height: 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 10px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 15px;
+      line-height: 1.7;
+      text-align: justify;
+    }
+
+    @media(max-width:900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-wrap {
+        height: 400px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="panel">
+      <h1>شبیه‌ساز اعمال روی بردارهای فیزیکی</h1>
+      <div class="desc">
+        نمایش <b>جمع، تفریق، ضرب اسکالر، ضرب نقطه‌ای و ضرب خارجی</b> روی بردارها. مقادیر بر حسب متر و زاویه‌ها بر حسب
+        درجه هستند.
+      </div>
+
+      <label>حالت ورود:</label>
+      <select id="mode">
+        <option value="components">مختصات (x, y)</option>
+        <option value="polar">قطبی (قدر، زاویه)</option>
+      </select>
+
+      <label id="labelA">بردار A (x, y):</label>
+      <div class="row">
+        <input id="ax" type="number" step="any" placeholder="Ax (m)" value="3">
+        <input id="ay" type="number" step="any" placeholder="Ay (m)" value="2">
+      </div>
+
+      <label id="labelB">بردار B (x, y):</label>
+      <div class="row">
+        <input id="bx" type="number" step="any" placeholder="Bx (m)" value="-1">
+        <input id="by" type="number" step="any" placeholder="By (m)" value="2">
+      </div>
+
+      <div class="ops">
+        <button id="add">A + B</button>
+        <button id="subAB" class="secondary">A − B</button>
+        <button id="subBA" class="secondary">B − A</button>
+        <button id="scalarA" class="secondary">k × A</button>
+        <button id="dot" class="secondary">A · B</button>
+        <button id="cross" class="secondary">A × B</button>
+        <button id="reset" class="secondary">بازنشانی</button>
+      </div>
+
+      <label>مقیاس رسم (px/m):</label>
+      <input id="scale" type="number" value="40" step="5">
+
+      <label>نتایج:</label>
+      <pre id="result">—</pre>
+
+      <div class="legend">
+        <span class="dot" style="background: var(--blue)"></span> A
+        <span class="dot" style="background: var(--cyan)"></span> B
+        <span class="dot" style="background: var(--orange)"></span> نتیجه
+      </div>
+    </div>
+
+    <div class="panel canvas-wrap">
+      <svg id="svg" viewBox="-250 -250 500 500">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 L2,5 z" fill="white" />
+          </marker>
+        </defs>
+        <g id="grid"></g>
+        <g id="vectors"></g>
+        <g id="extras"></g>
+      </svg>
+    </div>
+  </div>
+
+  <footer>برای درس فیزیک پیش پاییز 404 <b>| Abolfazl Ghanbari</b></footer>
+
+  <script>
+    const modeSel = document.getElementById('mode');
+    const ax = document.getElementById('ax'), ay = document.getElementById('ay');
+    const bx = document.getElementById('bx'), by = document.getElementById('by');
+    const scaleIn = document.getElementById('scale');
+    const result = document.getElementById('result');
+    const grid = document.getElementById('grid');
+    const vectors = document.getElementById('vectors');
+    const extras = document.getElementById('extras');
+    const labelA = document.getElementById('labelA');
+    const labelB = document.getElementById('labelB');
+
+    modeSel.addEventListener('change', () => {
+      if (modeSel.value === 'polar') {
+        labelA.textContent = 'بردار A (قدر، زاویه°):';
+        labelB.textContent = 'بردار B (قدر، زاویه°):';
+        ax.placeholder = '|A| (m)'; ay.placeholder = 'θA (°)';
+        bx.placeholder = '|B| (m)'; by.placeholder = 'θB (°)';
+      } else {
+        labelA.textContent = 'بردار A (x, y):';
+        labelB.textContent = 'بردار B (x, y):';
+        ax.placeholder = 'Ax (m)'; ay.placeholder = 'Ay (m)';
+        bx.placeholder = 'Bx (m)'; by.placeholder = 'By (m)';
+      }
+      drawAll();
+    });
+
+    function polarToXY(r, deg) { const rad = deg * Math.PI / 180; return { x: r * Math.cos(rad), y: r * Math.sin(rad) }; }
+    function xyToPolar(x, y) { const r = Math.hypot(x, y); const ang = Math.atan2(y, x) * 180 / Math.PI; return { r, ang }; }
+
+    function readVectors() {
+      if (modeSel.value === 'polar') {
+        const A = polarToXY(parseFloat(ax.value) || 0, parseFloat(ay.value) || 0);
+        const B = polarToXY(parseFloat(bx.value) || 0, parseFloat(by.value) || 0);
+        return { A, B };
+      }
+      return {
+        A: { x: parseFloat(ax.value) || 0, y: parseFloat(ay.value) || 0 },
+        B: { x: parseFloat(bx.value) || 0, y: parseFloat(by.value) || 0 }
+      };
+    }
+
+    function drawGrid() {
+      grid.innerHTML = '';
+      const s = parseInt(scaleIn.value) || 40;
+      for (let i = -5; i <= 5; i++) {
+        const pos = i * s;
+        grid.innerHTML += `<line x1="-250" y1="${pos}" x2="250" y2="${pos}" stroke="${i === 0 ? '#64748b' : '#334155'}" stroke-width="${i === 0 ? 1.4 : 0.5}" />`;
+        grid.innerHTML += `<line x1="${pos}" y1="-250" x2="${pos}" y2="250" stroke="${i === 0 ? '#64748b' : '#334155'}" stroke-width="${i === 0 ? 1.4 : 0.5}" />`;
+      }
+    }
+
+    function drawVectors(A, B, R = null, extraText = null) {
+      vectors.innerHTML = '';
+      extras.innerHTML = '';
+      const s = parseInt(scaleIn.value) || 40;
+      if (Math.hypot(A.x, A.y) > 0) draw(A, '#3b82f6', 'A');
+      if (Math.hypot(B.x, B.y) > 0) draw(B, '#06b6d4', 'B');
+      if (R && Math.hypot(R.x, R.y) > 0) draw(R, '#f97316', 'R');
+      if (extraText) {
+        extras.innerHTML = `<text x="0" y="-230" fill="#f97316" font-size="14">${extraText}</text>`;
+      }
+
+      function draw(vec, color, label) {
+        const x = vec.x * s, y = -vec.y * s;
+        vectors.innerHTML += `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="${color}" stroke-width="3" marker-end="url(#arrow)" />` +
+          `<text x="${x + (x > 0 ? 8 : -8)}" y="${y - 6}" fill="${color}" font-size="12" text-anchor="${x > 0 ? 'start' : 'end'}">${label}</text>`;
+      }
+    }
+
+    function calc(op) {
+      const { A, B } = readVectors();
+      if (op === 'add') { const R = { x: A.x + B.x, y: A.y + B.y }; show('A + B', A, B, R); }
+      if (op === 'subAB') { const R = { x: A.x - B.x, y: A.y - B.y }; show('A − B', A, B, R); }
+      if (op === 'subBA') { const R = { x: B.x - A.x, y: B.y - A.y }; show('B − A', A, B, R); }
+      if (op === 'scalarA') {
+        const k = parseFloat(prompt('ضریب k (بدون واحد):', '2')) || 1;
+        const R = { x: k * A.x, y: k * A.y }; show(`${k}×A`, A, B, R);
+      }
+      if (op === 'dot') {
+        const val = A.x * B.x + A.y * B.y;
+        const ang = (Math.acos(val / (Math.hypot(A.x, A.y) * Math.hypot(B.x, B.y))) * 180 / Math.PI) || 0;
+        result.textContent = `A·B = ${val.toFixed(2)} m²\nزاویه بین A و B = ${ang.toFixed(1)}°`;
+        drawVectors(A, B, null, `A·B = ${val.toFixed(2)}`);
+      }
+      if (op === 'cross') {
+        const z = A.x * B.y - A.y * B.x;
+        result.textContent = `A×B = ${z.toFixed(2)} m² (عمود بر صفحه)`;
+        drawVectors(A, B, null, `A×B = ${z.toFixed(2)}`);
+      }
+    }
+
+    function show(name, A, B, R) {
+      const Rp = xyToPolar(R.x, R.y);
+      result.textContent = `${name}:\nR = (${R.x.toFixed(2)}, ${R.y.toFixed(2)}) m\n|R| = ${Rp.r.toFixed(2)} m\nزاویه = ${Rp.ang.toFixed(1)}°`;
+      drawVectors(A, B, R);
+    }
+
+    document.getElementById('add').onclick = () => calc('add');
+    document.getElementById('subAB').onclick = () => calc('subAB');
+    document.getElementById('subBA').onclick = () => calc('subBA');
+    document.getElementById('scalarA').onclick = () => calc('scalarA');
+    document.getElementById('dot').onclick = () => calc('dot');
+    document.getElementById('cross').onclick = () => calc('cross');
+    document.getElementById('reset').onclick = () => { ax.value = 3; ay.value = 2; bx.value = -1; by.value = 2; result.textContent = '—'; drawAll(); };
+
+    [ax, ay, bx, by, scaleIn, modeSel].forEach(e => e.addEventListener('input', drawAll));
+
+    function drawAll() { const { A, B } = readVectors(); drawGrid(); drawVectors(A, B); }
+    drawAll();
+  </script>
+</body>
+
+</html>
